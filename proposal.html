@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery-in-Residence Proposal · 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f0e8;
+    --ink: #0e0c0a;
+    --warm-black: #1a1410;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --rust: #b85c38;
+    --charcoal: #2d2926;
+    --muted: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--ink);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 900;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 3rem;
+    background: linear-gradient(180deg, rgba(14,12,10,0.95) 0%, transparent 100%);
+  }
+
+  .nav-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 65%;
+    background: linear-gradient(180deg, #050505 0%, rgba(10,8,6,0.95) 60%, var(--cream) 100%);
+  }
+
+  .hero-mockup {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 40%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    padding: 1.5rem;
+    align-items: end;
+  }
+
+  .mock-art {
+    border-radius: 0;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 1s ease forwards;
+    opacity: 0;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+
+  .mock-art::after {
+    content: '';
+    display: block;
+    padding-bottom: 130%;
+  }
+
+  .mock-art:nth-child(1) { background: linear-gradient(135deg,#2a1f15,#5a3d28); animation-delay:0.1s; }
+  .mock-art:nth-child(2) { background: linear-gradient(135deg,#1a2530,#2d4a5e); animation-delay:0.2s; transform: translateY(15%); }
+  .mock-art:nth-child(3) { background: linear-gradient(135deg,#251a0e,#6b4e2a); animation-delay:0.3s; transform: translateY(-10%); }
+  .mock-art:nth-child(4) { background: linear-gradient(135deg,#1e2518,#3d5230); animation-delay:0.4s; transform: translateY(5%); }
+  .mock-art:nth-child(5) { background: linear-gradient(135deg,#2b1010,#6b2828); animation-delay:0.5s; }
+  .mock-art:nth-child(6) { background: linear-gradient(135deg,#1a1a2e,#3a3a6e); animation-delay:0.6s; transform: translateY(10%); }
+
+  .hero-left-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 5rem);
+    line-height: 0.95;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--charcoal);
+    font-style: italic;
+    max-width: 28ch;
+  }
+
+  .hero-right {
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 4rem;
+    position: relative;
+  }
+
+  .hero-right::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent);
+    opacity: 0.3;
+  }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 6vw, 6rem);
+    line-height: 0.9;
+    margin-bottom: 2rem;
+  }
+
+  .hero-heading em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .hero-desc {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--muted);
+    opacity: 0.85;
+    max-width: 38ch;
+    margin-bottom: 3rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    opacity: 0.6;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 7rem 0;
+    position: relative;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 5rem);
+    line-height: 0.95;
+    margin-bottom: 3rem;
+  }
+
+  .gold-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0.3;
+    margin: 4rem 0;
+  }
+
+  /* ── WHO I AM ── */
+  #who {
+    background: var(--ink);
+  }
+
+  .who-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .who-text {
+    font-size: 1.2rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .who-roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .role-chip {
+    background: var(--charcoal);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 1.2rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .role-chip:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+
+  /* ── COMPETENCIES ── */
+  #competencies {
+    background: var(--warm-black);
+  }
+
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+  }
+
+  .comp-item {
+    background: var(--charcoal);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .comp-item:hover { background: #3a3530; }
+
+  .comp-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease;
+  }
+
+  .comp-item:hover::before { height: 100%; }
+
+  .comp-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--gold);
+    opacity: 0.5;
+    margin-bottom: 1rem;
+  }
+
+  .comp-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--cream);
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+
+  .comp-desc {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  /* ── GALLERY ── */
+  #gallery {
+    background: var(--ink);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .gallery-boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+  }
+
+  .gallery-box {
+    background: var(--charcoal);
+    padding: 2rem 1.5rem;
+    border-top: 2px solid var(--gold);
+  }
+
+  .gallery-box-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.8rem;
+  }
+
+  .gallery-box-desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  .gallery-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 2.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(201,168,76,0.4);
+    padding-bottom: 0.3rem;
+    transition: border-color 0.2s;
+  }
+
+  .gallery-link:hover { border-color: var(--gold); }
+
+  /* ── REBRAND ── */
+  #rebrand {
+    background: var(--warm-black);
+  }
+
+  .rebrand-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .rebrand-quote {
+    font-size: 1.35rem;
+    line-height: 1.7;
+    color: var(--cream);
+    font-style: italic;
+    border-left: 2px solid var(--gold);
+    padding-left: 2rem;
+  }
+
+  .rebrand-quote strong {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* ── CONTRACT ── */
+  #contract {
+    background: var(--ink);
+  }
+
+  .contract-box {
+    background: var(--charcoal);
+    border-top: 3px solid var(--gold);
+    padding: 3.5rem;
+    max-width: 600px;
+    margin-bottom: 2rem;
+  }
+
+  .contract-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .contract-rate {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 2rem;
+  }
+
+  .contract-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(201,168,76,0.3);
+    margin-bottom: 1.5rem;
+  }
+
+  .contract-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .contract-items li {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .contract-items li::before {
+    content: '—';
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .contract-note {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+    opacity: 0.7;
+    max-width: 50ch;
+    margin-top: 2rem;
+  }
+
+  /* ── CTA ── */
+  #cta {
+    background: var(--warm-black);
+    text-align: center;
+    padding: 8rem 4rem;
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.9;
+    margin-bottom: 2rem;
+  }
+
+  .cta-title em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .cta-sub {
+    font-size: 1.2rem;
+    color: var(--muted);
+    opacity: 0.7;
+    margin-bottom: 3rem;
+    font-style: italic;
+  }
+
+  .cta-contacts {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .cta-contact {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    opacity: 0.7;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: opacity 0.2s, color 0.2s;
+  }
+
+  .cta-contact:hover { opacity: 1; color: var(--gold); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+
+  footer span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    opacity: 0.4;
+    text-transform: uppercase;
+  }
+
+  /* ── REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { display: none; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .container { padding: 0 1.5rem; }
+    .who-grid, .gallery-grid, .rebrand-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .comp-grid { grid-template-columns: 1fr; }
+    section { padding: 4rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Gallery-in-Residence · 2026</div>
+  <ul class="nav-links">
+    <li><a href="#who">About</a></li>
+    <li><a href="#competencies">Skills</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#rebrand">Rebrand</a></li>
+    <li><a href="#contract">Proposal</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-mockup">
+      <div class="mock-art"></div>
+      <div class="mock-art"></div>
+      <div class="mock-art"></div>
+      <div class="mock-art"></div>
+      <div class="mock-art"></div>
+      <div class="mock-art"></div>
+    </div>
+    <div class="hero-left-content">
+      <div class="hero-eyebrow">Creative Proposal · 2026</div>
+      <h2 class="hero-title">Gallery-in-<br>Residence</h2>
+      <p class="hero-sub">A curated art space inside your coworking — managed, risk-free, and culturally powerful.</p>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-label">Mor Mazaky</div>
+    <h1 class="hero-heading">ART<br>DIRECTION<br><em>& REBRAND</em><br>PROPOSAL.</h1>
+    <p class="hero-desc">Art Director · Senior UI/UX Designer · Brand Strategist — bringing 15+ years of experience to make your coworking space iconic.</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">9</div>
+        <div class="stat-label">Years in Berlin</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Upfront Risk</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO I AM -->
+<section id="who">
+  <div class="container">
+    <div class="section-label">01 — Who I Am</div>
+    <div class="who-grid">
+      <div>
+        <h2 class="section-title reveal">I MAKE BRANDS<br>PEOPLE<br>REMEMBER.</h2>
+        <p class="who-text reveal reveal-delay-1">Art Director and Senior UI/UX Designer with extensive experience shaping how brands look, feel, and grow. I combine visual direction, digital product thinking, and brand strategy to create experiences that are both beautiful and effective.</p>
+      </div>
+      <div class="who-roles reveal reveal-delay-2">
+        <div class="role-chip">Art Direction</div>
+        <div class="role-chip">UI/UX Design</div>
+        <div class="role-chip">Brand Strategy</div>
+        <div class="role-chip">Creative Leadership</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="gold-line"></div></div>
+
+<!-- COMPETENCIES -->
+<section id="competencies">
+  <div class="container">
+    <div class="section-label">02 — What I Bring</div>
+    <h2 class="section-title reveal">THE RIGHT SKILLS<br>FOR THIS JOB.</h2>
+    <div class="comp-grid">
+      <div class="comp-item reveal">
+        <div class="comp-num">01</div>
+        <div class="comp-title">Branding &<br>Visual Identity</div>
+        <p class="comp-desc">I shape how organisations are perceived. Logo, color, typography, tone — every detail designed with intent and built to last across physical and digital spaces.</p>
+      </div>
+      <div class="comp-item reveal reveal-delay-1">
+        <div class="comp-num">02</div>
+        <div class="comp-title">Digital &<br>UI/UX Design</div>
+        <p class="comp-desc">I design digital products and websites that convert, engage, and feel effortless. From wireframe to final pixel, I own the full design process.</p>
+      </div>
+      <div class="comp-item reveal reveal-delay-2">
+        <div class="comp-num">03</div>
+        <div class="comp-title">Creative<br>Direction</div>
+        <p class="comp-desc">I lead the creative vision — aligning teams, vendors, and stakeholders around a single, clear visual language. From rebrand briefs to launch day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="gold-line"></div></div>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="container">
+    <div class="section-label">03 — Gallery-in-Residence</div>
+    <div class="gallery-grid">
+      <div>
+        <h2 class="section-title reveal">I ALREADY<br>STARTED.</h2>
+        <p class="who-text reveal reveal-delay-1" style="margin-bottom:1.5rem;">Before this meeting I built a full gallery-in-residence concept specifically for your coworking space — a live website, a financial model, and a complete pilot plan. Zero upfront risk.</p>
+
+      </div>
+      <div class="gallery-boxes reveal reveal-delay-1">
+        <div class="gallery-box">
+          <div class="gallery-box-title">Gallery Room</div>
+          <p class="gallery-box-desc">Curated exhibition space inside your coworking, managed end to end.</p>
+        </div>
+        <div class="gallery-box">
+          <div class="gallery-box-title">Revenue Model</div>
+          <p class="gallery-box-desc">Your space earns from every sale. No investment required.</p>
+        </div>
+        <div class="gallery-box">
+          <div class="gallery-box-title">Live Website</div>
+          <p class="gallery-box-desc">A live website already built and ready to present.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="gold-line"></div></div>
+
+<!-- REBRAND -->
+<section id="rebrand">
+  <div class="container">
+    <div class="section-label">04 — The Rebrand</div>
+    <div class="rebrand-inner">
+      <div>
+        <h2 class="section-title reveal">LET'S MAKE<br>YOUR COWORKING<br><span style="color:var(--gold)">SPACE ICONIC.</span></h2>
+      </div>
+      <div>
+        <blockquote class="rebrand-quote reveal reveal-delay-1">
+          A coworking space that gets its identity right becomes a <strong>cultural landmark</strong>, not just a desk rental. This is where I come in.
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="gold-line"></div></div>
+
+<!-- CONTRACT -->
+<section id="contract">
+  <div class="container">
+    <div class="section-label">05 — How We Work Together</div>
+    <h2 class="section-title reveal">FLEXIBLE.<br>COMMITTED.</h2>
+    <div class="contract-box reveal reveal-delay-1">
+      <div class="contract-label">Freelance Contract</div>
+      <div class="contract-rate">Flexible rate,<br>based on scope</div>
+      <div class="contract-divider"></div>
+      <ul class="contract-items">
+        <li>Part-time engagement, days agreed together</li>
+        <li>Scoped to the rebrand project duration</li>
+        <li>Covers Art Direction, UI/UX, Brand Strategy</li>
+        <li>Gallery-in-Residence launch included</li>
+        <li>Revenue share from gallery sales</li>
+      </ul>
+    </div>
+    <p class="contract-note reveal reveal-delay-2">Open to starting with the rebrand as a defined contract, with the option to transition into an ongoing Art Director role. Gallery proposal already live and ready to launch.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-title reveal">
+    LET'S HAVE<br><em>A COFFEE.</em>
+  </div>
+  <p class="cta-sub reveal reveal-delay-1">30 minutes. No pressure. See if it clicks.</p>
+  <div class="cta-contacts reveal reveal-delay-2">
+    <a class="cta-contact" href="https://www.linkedin.com/in/mor-mazaky-582a1756/" target="_blank">LinkedIn</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>Mor Mazaky · Art Director · Senior UI/UX Designer</span>
+  <span>Gallery-in-Residence Proposal · Confidential · 2026</span>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
